@@ -6,5 +6,5 @@
   "description": "Vi Assistant public tools: market briefs, scenario arithmetic and Vultax research.",
   "engines": { "node": ">=20" },
   "scripts": { "start": "node src/node-server.mjs", "start:stdio": "node src/stdio.mjs", "test": "node --test test/*.test.mjs", "test:live": "node scripts/validate-live.mjs", "test:vi": "node scripts/validate-vi-live.mjs" },
-  "dependencies": { "@modelcontextprotocol/sdk": "1.30.0", "zod": "3.25.76" }
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.3", "zod": "4.6.7" }
 }

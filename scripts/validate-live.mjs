@@ -132,7 +132,8 @@ try {
 } finally {
   await client.close().catch(() => {});
   await mkdir('evidence', { recursive: true });
-  const report = { checkedAt: new Date().toISOString(), endpoint, client: '@modelcontextprotocol/sdk 1.30.0', passed: checks.filter(c => c.status === 'passed').length, failed: checks.filter(c => c.status === 'failed').length, checks };
+  const sdk = JSON.parse(await readFile(new URL('../node_modules/@modelcontextprotocol/sdk/package.json', import.meta.url), 'utf8'));
+  const report = { checkedAt: new Date().toISOString(), endpoint, client: sdk.name + ' ' + sdk.version, passed: checks.filter(c => c.status === 'passed').length, failed: checks.filter(c => c.status === 'failed').length, checks };
   await writeFile('evidence/live-validation.json', JSON.stringify(report, null, 2));
   console.log(`${report.passed} passed; ${report.failed} failed`);
   if (report.failed) process.exitCode = 1;
