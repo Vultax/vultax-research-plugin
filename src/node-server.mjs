@@ -20,8 +20,15 @@ const handler = async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname.replace(/^\/vi-mcp(?=\/|$)/, '') || '/';
   if (req.headers.origin) { try { const origin = new URL(req.headers.origin); if (!publicOrigins.has(origin.origin) && !(['localhost','127.0.0.1'].includes(origin.hostname) && hostname === origin.hostname)) return write(res, 403, { error: 'invalid_origin' }); res.setHeader('Access-Control-Allow-Origin', origin.origin); res.setHeader('Vary', 'Origin'); } catch { return write(res, 403, { error: 'invalid_origin' }); } }
   if (req.method === 'GET' && path === '/health') return write(res, 200, { ok: true, name: 'Vi Assistant by Vultax', version: VERSION, tools: 5 });
-  if (req.method === 'GET' && path === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://vultax.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'cache-control': 'no-store' }); return res.end(page); }
-  if (req.method === 'OPTIONS') { res.writeHead(204, { Allow: 'GET, POST, OPTIONS', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, MCP-Protocol-Version, Accept' }); return res.end(); }
+  if ((req.method === 'GET' || req.method === 'HEAD') && path === '/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src https://vultax.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'cache-control': 'no-store', 'content-length': Buffer.byteLength(page) });
+    return res.end(req.method === 'HEAD' ? undefined : page);
+  }
+  if (req.method === 'OPTIONS') {
+    const methods = path === '/' ? 'GET, HEAD, POST, OPTIONS' : 'GET, POST, OPTIONS';
+    res.writeHead(204, { Allow: methods, 'Access-Control-Allow-Methods': methods, 'Access-Control-Allow-Headers': 'Content-Type, MCP-Protocol-Version, Accept' });
+    return res.end();
+  }
   if (req.method !== 'POST' || !['/', '/mcp', '/api/brief', '/api/scenario'].includes(path)) return write(res, 405, { error: 'method_not_allowed' });
   // Only trust X-Real-IP from the local reverse proxy; it never comes from tool arguments.
   const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
